@@ -3,7 +3,20 @@ plugins {
     id 'architectury-plugin' version '3.4.146'
 }
 
-version = mod_version
+// CI passes CustomReleaseVersion on main. Any other build is marked with its commit.
+if (project.hasProperty("CustomReleaseVersion")) {
+    version = project.property("CustomReleaseVersion").replaceFirst("^release/", "")
+} else {
+    def stdout = new ByteArrayOutputStream()
+    def result = exec {
+        commandLine 'git', 'rev-parse', '--short=10', 'HEAD'
+        standardOutput = stdout
+        errorOutput = new ByteArrayOutputStream()
+        ignoreExitValue = true
+    }
+    def revision = result.exitValue == 0 ? stdout.toString().trim() : ""
+    version = revision ? "${mod_version}+${revision}" : mod_version
+}
 
 architectury {
     minecraft = project.minecraft_version
