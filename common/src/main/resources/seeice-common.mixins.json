@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "org.shipwrights.seeice.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "minVersion": "0.8",
+  "mixins": [
+    "ChunkMapAccessor",
+    "IcebergFeatureMixin",
+    "MinecraftServerMixin",
+    "ServerLevelMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

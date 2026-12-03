@@ -1,0 +1,71 @@
+plugins {
+    id 'dev.architectury.loom' version '1.3.355' apply false
+    id 'architectury-plugin' version '3.4.146'
+}
+
+version = mod_version
+
+architectury {
+    minecraft = project.minecraft_version
+}
+
+allprojects {
+    apply plugin: "java"
+    apply plugin: "architectury-plugin"
+
+    archivesBaseName = project.name == "common" ? rootProject.archives_base_name : "${rootProject.archives_base_name}-${project.name}"
+    version = rootProject.version
+    group = rootProject.maven_group
+
+    configurations.configureEach {
+        ["lwjgl-stb", "lwjgl-opengl", "lwjgl-openal", "lwjgl-tinyfd", "lwjgl-jemalloc", "lwjgl-glfw", "lwjgl"].each {
+            resolutionStrategy.force "org.lwjgl:$it:3.3.1"
+        }
+    }
+
+    repositories {
+        mavenLocal()
+        maven {
+            name = "Valkyrien Skies Internal"
+            url = project.vs_maven_url ?: 'https://maven.valkyrienskies.org'
+            if (project.vs_maven_username && project.vs_maven_password) {
+                credentials {
+                    username = project.vs_maven_username
+                    password = project.vs_maven_password
+                }
+            }
+            content {
+                excludeModule "net.minecraftforge", "forge"
+                excludeGroup "thedarkcolour"
+            }
+        }
+        maven {
+            name = 'Kotlin for Forge'
+            url = 'https://thedarkcolour.github.io/KotlinForForge/'
+            content { includeGroup "thedarkcolour" }
+        }
+        maven {
+            name = 'Modrinth'
+            url = 'https://api.modrinth.com/maven'
+            content { includeGroup "maven.modrinth" }
+        }
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = "UTF-8"
+        options.release = 17
+    }
+}
+
+subprojects {
+    apply plugin: 'dev.architectury.loom'
+
+    loom {
+        silentMojangMappingsLicense()
+    }
+
+    dependencies {
+        minecraft "net.minecraft:minecraft:$rootProject.minecraft_version"
+        mappings loom.officialMojangMappings()
+    }
+}
